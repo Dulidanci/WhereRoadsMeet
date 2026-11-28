@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
@@ -31,11 +32,14 @@ public class WorldScreen implements Screen {
     public Direction direction;
     public final Ray ray;
     private GLProfiler glProfiler;
+    private final ShapeRenderer shapeRenderer;
 
     public WorldScreen() {
         batch = new SpriteBatch(8191);
         camera = new OrthographicCamera();
         viewport = new ScreenViewport(camera);
+        shapeRenderer = new ShapeRenderer();
+        shapeRenderer.setAutoShapeType(true);
 
         previousTouched = false;
         previousPosition = new Vector2();
@@ -133,6 +137,10 @@ public class WorldScreen implements Screen {
 
         batch.end();
 
+//        shapeRenderer.setProjectionMatrix(camera.combined);
+//        shapeRenderer.begin();
+//        shapeRenderer.end();
+
         /// LOGGING
         if (true) {
 
@@ -215,24 +223,29 @@ public class WorldScreen implements Screen {
     }
 
     public void setCameraOnTarget(RaycastResult raycastResult) {
-        /// top: 16 24
-        /// small left: 6 13
-        /// small right 24 13
-        /// large left: 21 11
-        /// large right: 11 11
+        /// top right: 16 23
+        /// top left: 16 23
+        /// large right: 21 10
+        /// large left: 10 10
+        /// small right: 5 13
+        /// small left: 26 13
         camera.position.set(WorldRenderer.calculateNewPosition(direction.rotateCoords(raycastResult.targetCoords()), direction));
 
         if (raycastResult.side().isVertical()) {
-            camera.position.add(16 * WorldRenderer.RENDER_SCALE, 24 * WorldRenderer.RENDER_SCALE, 0);
+            camera.position.add(
+                16 * WorldRenderer.RENDER_SCALE,
+                23 * WorldRenderer.RENDER_SCALE,
+                0
+            );
         } else if (raycastResult.side() == direction.getFacingLargeSide() || raycastResult.side() == direction.getFacingLargeSide().getOpposite()) {
             camera.position.add(
-                (direction.ordinal() % 2 == 0 ? 21 : 11) * WorldRenderer.RENDER_SCALE,
-                11 * WorldRenderer.RENDER_SCALE,
+                (direction.ordinal() % 2 == 0 ? 21 : 10) * WorldRenderer.RENDER_SCALE,
+                10 * WorldRenderer.RENDER_SCALE,
                 0
             );
         } else {
             camera.position.add(
-                (direction.ordinal() % 2 == 0 ? 24 : 6) * WorldRenderer.RENDER_SCALE,
+                (direction.ordinal() % 2 == 0 ? 5 : 26) * WorldRenderer.RENDER_SCALE,
                 13 * WorldRenderer.RENDER_SCALE,
                 0
             );

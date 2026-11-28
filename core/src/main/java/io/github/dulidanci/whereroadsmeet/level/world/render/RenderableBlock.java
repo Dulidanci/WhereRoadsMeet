@@ -12,6 +12,10 @@ public class RenderableBlock implements Renderable {
     public Block block;
     public boolean smallShadow;
     public boolean largeShadow;
+    public boolean smallFrontEdge;
+    public boolean largeFrontEdge;
+    public boolean smallBackEdge;
+    public boolean largeBackEdge;
 
     public RenderableBlock(GridPoint3 position, Block block) {
         this.position = new Vector3(position.x, position.y, position.z);
@@ -22,7 +26,7 @@ public class RenderableBlock implements Renderable {
 
     @Override
     public void render(SpriteBatch batch, float delta, Direction direction) {
-        WorldRenderer.drawBlock(batch, delta, position, direction, block, smallShadow, largeShadow);
+        WorldRenderer.drawBlock(batch, delta, direction, this);
     }
 
     @Override

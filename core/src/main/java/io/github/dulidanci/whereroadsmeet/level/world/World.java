@@ -24,12 +24,12 @@ import java.util.*;
 public class World {
     public static final Matrix3 WORLD_TO_SCREEN_TM_RIGHT = new Matrix3(new float[] {
         20f,  5f,  0f,
-        0f,   16f, 0f,
-        -11f, 10f, 0f
+        0f,   15f, 0f,
+        -11f, 11f, 0f
     });
     public static final Matrix3 WORLD_TO_SCREEN_TM_LEFT = new Matrix3(new float[] {
-        11f,  10f, 0f,
-        0f,   16f, 0f,
+        11f,  11f, 0f,
+        0f,   15f, 0f,
         -20f, 5f,  0f
     });
     public final Settings settings;
@@ -52,12 +52,9 @@ public class World {
     public void reset() {
         chunks.clear();
 
-        for (int i = -settings.RENDER_DISTANCE; i <= settings.RENDER_DISTANCE; i++) {
-            for (int j = -settings.RENDER_DISTANCE; j <= settings.RENDER_DISTANCE; j++) {
-                chunks.put(new GridPoint3(i, 0, j), WorldGenerator.generateChunk(i, j));
-            }
-        }
+        this.initWorld();
 //        this.initRoofedHouse();
+//        this.initChunk();
 
         entities.clear();
 
@@ -93,11 +90,33 @@ public class World {
                 blockPos.add(0, 0, -direction.getVisibleSides().z);
                 RenderableBlock renderableBlock = new RenderableBlock(direction.rotateCoords(blockPos), block);
 
-                renderableBlock.largeShadow = !getBlock(blockPos.add(direction.getFacingLargeSide().getVector())).isSolid();
+                renderableBlock.largeShadow = !renderableBlock.block.isTransparent() &
+                    getBlock(blockPos.add(direction.getFacingLargeSide().getVector())).isTransparent();
                 blockPos.sub(direction.getFacingLargeSide().getVector());
 
-                renderableBlock.smallShadow = !getBlock(blockPos.add(direction.getFacingSmallSide().getVector())).isSolid();
+                renderableBlock.smallShadow = !renderableBlock.block.isTransparent() &
+                    getBlock(blockPos.add(direction.getFacingSmallSide().getVector())).isTransparent();
                 blockPos.sub(direction.getFacingSmallSide().getVector());
+
+                boolean topBlock = !renderableBlock.block.isTransparent() &
+                    getBlock(blockPos.add(Axis.POSITIVE_Y.getVector())).isTransparent();
+                blockPos.sub(Axis.POSITIVE_Y.getVector());
+
+                renderableBlock.smallFrontEdge = topBlock &
+                    getBlock(blockPos.add(direction.getFacingSmallSide().getVector())).isTransparent();
+                blockPos.sub(direction.getFacingSmallSide().getVector());
+
+                renderableBlock.largeFrontEdge = topBlock &
+                    getBlock(blockPos.add(direction.getFacingLargeSide().getVector())).isTransparent();
+                blockPos.sub(direction.getFacingLargeSide().getVector());
+
+                renderableBlock.smallBackEdge = topBlock &
+                    getBlock(blockPos.add(direction.getFacingSmallSide().getOpposite().getVector())).isTransparent();
+                blockPos.sub(direction.getFacingSmallSide().getOpposite().getVector());
+
+                renderableBlock.largeBackEdge = topBlock &
+                    getBlock(blockPos.add(direction.getFacingLargeSide().getOpposite().getVector())).isTransparent();
+                blockPos.sub(direction.getFacingLargeSide().getOpposite().getVector());
 
                 renderOrder.add(renderableBlock);
             }
@@ -168,6 +187,14 @@ public class World {
 
     public Block getSelectedBlock() {
         return selectedBlock;
+    }
+
+    public void initWorld() {
+        for (int i = -settings.RENDER_DISTANCE; i <= settings.RENDER_DISTANCE; i++) {
+            for (int j = -settings.RENDER_DISTANCE; j <= settings.RENDER_DISTANCE; j++) {
+                chunks.put(new GridPoint3(i, 0, j), WorldGenerator.generateChunk(i, j));
+            }
+        }
     }
 
     public void initRoofedHouse() {
@@ -261,17 +288,21 @@ public class World {
 
     public void initChunk() {
         chunks.clear();
-        for (int i = 0; i < Chunk.SIZE; i++) {
-            for (int j = 0; j < Chunk.SIZE; j++) {
-                for (int k = 0; k < Chunk.SIZE; k++) {
-                    setBlock(new GridPoint3(i, j, k), Blocks.LOG);
+        for (int x = -settings.RENDER_DISTANCE; x <= settings.RENDER_DISTANCE; x++) {
+            for (int z = -settings.RENDER_DISTANCE; z <= settings.RENDER_DISTANCE; z++) {
+                for (int i = 0; i < Chunk.SIZE; i++) {
+                    for (int j = 0; j < Chunk.SIZE; j++) {
+                        for (int k = 0; k < Chunk.SIZE; k++) {
+                            setBlock(new GridPoint3(i + x * Chunk.SIZE, j, k + z * Chunk.SIZE), Blocks.GRASS);
+                        }
+                    }
                 }
+
+                setBlock(new GridPoint3(x * Chunk.SIZE, 15, z * Chunk.SIZE), Blocks.PLANKS);
+                setBlock(new GridPoint3(15 + x * Chunk.SIZE, 15, z * Chunk.SIZE), Blocks.LEAVES);
+                setBlock(new GridPoint3(x * Chunk.SIZE, 15, 15 + z * Chunk.SIZE), Blocks.LOG);
             }
         }
-
-        setBlock(new GridPoint3(0, 15, 0), Blocks.PLANKS);
-        setBlock(new GridPoint3(15, 15, 0), Blocks.LEAVES);
-        setBlock(new GridPoint3(0, 15, 15), Blocks.GRASS);
     }
 
     public static class Settings {

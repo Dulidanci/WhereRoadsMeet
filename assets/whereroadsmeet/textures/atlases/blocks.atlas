@@ -18,7 +18,7 @@ cobblestone
   orig: 32, 32
   offset: 0, 0
   index: -1
-corner
+corners
   rotate: false
   xy: 70, 2
   size: 32, 32
@@ -32,44 +32,72 @@ grass
   orig: 32, 32
   offset: 0, 0
   index: -1
-grasss
+large_back_edge
   rotate: false
   xy: 138, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-large_shadow
+large_front_edge
   rotate: false
   xy: 172, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-leaves
+large_shadow
   rotate: false
   xy: 206, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-log
+leaves
   rotate: false
   xy: 240, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-planks
+log
   rotate: false
   xy: 274, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-small_shadow
+mesh
   rotate: false
   xy: 308, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+planks
+  rotate: false
+  xy: 342, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+small_back_edge
+  rotate: false
+  xy: 376, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+small_front_edge
+  rotate: false
+  xy: 410, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+small_shadow
+  rotate: false
+  xy: 444, 2
   size: 32, 32
   orig: 32, 32
   offset: 0, 0

@@ -8,21 +8,24 @@ import com.badlogic.gdx.math.collision.Ray;
 import io.github.dulidanci.whereroadsmeet.level.block.Block;
 import io.github.dulidanci.whereroadsmeet.level.block.Blocks;
 import io.github.dulidanci.whereroadsmeet.level.world.Axis;
+import io.github.dulidanci.whereroadsmeet.level.world.Chunk;
 import io.github.dulidanci.whereroadsmeet.level.world.World;
 import io.github.dulidanci.whereroadsmeet.screen.Direction;
 
 public class Raycaster {
     public static final Matrix3 SCREEN_TO_WORLD_TOP_TM_RIGHT = new Matrix3(new float[] {
-        10f / 255f, 11f / 255f, 0f,
-        -5f / 255f, 20f / 255f, 0f,
-        0f,         0f,         0f
+        11f / 275f, -5f / 275f, 0f,
+        11f / 275f, 20f / 275f, 0f,
+         0f,         0f,        0f
     });
     public static final Matrix3 SCREEN_TO_WORLD_TOP_TM_LEFT = new Matrix3(new float[] {
-          5f / 255f, 20f / 255f, 0f,
-        -10f / 255f, 11f / 255f, 0f,
-          0f,         0f,        0f
+         5f / 275f, -11f / 275f, 0f,
+        20f / 275f,  11f / 275f, 0f,
+         0f,         0f,         0f
     });
-    public static final Vector3 CAMERA_DIRECTION = new Vector3(176, -255, 320).nor();
+    public static final Vector3 SCREEN_TO_WORLD_TOP_TRANSLATION =
+        new Vector3(0, (World.Settings.MAXIMAL_CHUNK_Y - World.Settings.MINIMAL_CHUNK_Y + 1) * Chunk.SIZE * 15, 0);
+    public static final Vector3 CAMERA_DIRECTION = new Vector3(165, -275, 300).nor();
     private final World world;
 
     public Raycaster(World world) {
@@ -124,7 +127,9 @@ public class Raycaster {
     }
 
     public static Vector3 screenToWorldTopTM(Vector3 screenPosition, Direction direction) {
-        screenPosition.traMul(direction.ordinal() % 2 == 0 ? Raycaster.SCREEN_TO_WORLD_TOP_TM_RIGHT : Raycaster.SCREEN_TO_WORLD_TOP_TM_LEFT);
+        screenPosition
+            .sub(SCREEN_TO_WORLD_TOP_TRANSLATION)
+            .mul(direction.ordinal() % 2 == 0 ? Raycaster.SCREEN_TO_WORLD_TOP_TM_RIGHT : Raycaster.SCREEN_TO_WORLD_TOP_TM_LEFT);
         return direction.inverseRotateCoords(new Vector3(screenPosition.x, World.Settings.getMaximalY() + 1, screenPosition.y));
     }
 
